@@ -1,13 +1,15 @@
 package com.astralis.worldsize.mixin;
 
 import com.astralis.worldsize.WorldSizeHelper;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.worldselection.WorldSelectionList;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.storage.LevelSummary;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -18,32 +20,32 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-@Mixin(net.minecraft.client.gui.screen.world.WorldListWidget.WorldEntry.class)
+@Mixin(WorldSelectionList.WorldListEntry.class)
 public abstract class WorldListEntryMixin {
 
+    @Unique
     private static final Logger LOGGER = LoggerFactory.getLogger("world-size-display");
 
-    @Shadow @Final private LevelSummary level;
-    @Shadow @Final private net.minecraft.client.gui.screen.world.WorldListWidget parent;
+    @Shadow @Final private LevelSummary summary;
+    @Shadow @Final private WorldSelectionList list;
 
+    @Unique
     private String cachedSizeText = null;
+    @Unique
     private boolean sizeCalculating = false;
 
-    @Inject(method = "render", at = @At("TAIL"))
-    private void renderWorldSize(DrawContext context, int index, int y,
-                                 boolean hovered, float tickDelta, CallbackInfo ci) {
+    @Inject(method = "extractContent", at = @At("TAIL"))
+    private void renderWorldSize(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a, CallbackInfo ci) {
         try {
-            MinecraftClient client = MinecraftClient.getInstance();
-
-            boolean isSelected = (parent.getSelectedOrNull() == (Object) this);
-            if (!hovered && !isSelected) return;
+            Minecraft client = Minecraft.getInstance();
+            if (!hovered) return;
 
             if (cachedSizeText == null && !sizeCalculating) {
                 sizeCalculating = true;
                 CompletableFuture.runAsync(() -> {
                     try {
-                        Path savesDir = client.getLevelStorage().getSavesDirectory();
-                        Path worldDir = savesDir.resolve(level.getName());
+                        Path savesDir = client.getLevelSource().getBaseDir();
+                        Path worldDir = savesDir.resolve(summary.getLevelId());
                         long size = WorldSizeHelper.getFolderSize(worldDir);
                         cachedSizeText = "   " + WorldSizeHelper.formatSize(size);
                     } catch (Exception e) {
@@ -55,22 +57,15 @@ public abstract class WorldListEntryMixin {
 
             if (cachedSizeText == null) return;
 
-            List<?> list = parent.children();
-            int realIndex = list.indexOf(this);
+            List<?> children = list.children();
+            int realIndex = children.indexOf(this);
             if (realIndex == -1) return;
 
-            int realY = parent.getRowTop(realIndex);
-            int realX = parent.getRowLeft();
-            int nameWidth = client.textRenderer.getWidth(level.getDisplayName());
+            int realY = list.getRowTop(realIndex);
+            int realX = list.getRowLeft();
+            int nameWidth = client.font.width(summary.getLevelName());
 
-            context.drawTextWithShadow(
-                    client.textRenderer,
-                    Text.literal(cachedSizeText),
-                    realX + 32 + nameWidth,
-                    realY + 3,
-                    0xFF888888
-            );
-
+            graphics.text(client.font, Component.literal(cachedSizeText), realX + 32 + nameWidth, realY + 3, 0xFF888888);
         } catch (Exception e) {
             LOGGER.error("WorldSize mixin error", e);
         }

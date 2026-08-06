@@ -1,6 +1,6 @@
 # World Size Display
 
-![Minecraft](https://img.shields.io/badge/Minecraft-1.21.11-green)
+![Minecraft](https://img.shields.io/badge/Minecraft-26.1+-green)
 ![Fabric](https://img.shields.io/badge/Modloader-Fabric-blue)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
@@ -16,16 +16,14 @@ Always know how big your worlds are before loading them!
 ## 🚀 Installation
 
 1. Install [Fabric Loader](https://fabricmc.net/use/)
-2. Install [Fabric API](https://modrinth.com/mod/fabric-api)
-3. Download from [Modrinth](https://modrinth.com/mod/world-size-display)
-4. Place the JAR file in your `.minecraft/mods/` folder
+2. Download from [Modrinth](https://modrinth.com/mod/world-size-display-continued)
+3. Place the JAR file in your mods folder
 
 ## 🔧 Technical Details
 
 - **Client-side only** - Works without server installation
 - **Requirements**:
    - Fabric Loader 0.18.2+
-   - Fabric API
 
 ## 🤝 Compatibility
 
@@ -35,7 +33,7 @@ Always know how big your worlds are before loading them!
 ## 🐛 Reporting Issues
 
 Found a bug or have a feature request?
-[Open an issue](https://github.com/Astralis-B/world-size-display/issues)
+[Open an issue](https://github.com/RedstoneDisorder/world-size-display-continued/issues)
 
 Please include:
 - Minecraft version
