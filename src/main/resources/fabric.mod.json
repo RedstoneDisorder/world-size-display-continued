@@ -5,10 +5,13 @@
   "name": "World Size Display",
   "description": "Muestra el tamaño del mundo en la pantalla de selección.",
   "authors": ["Astralis"],
-  "contact": {},
+  "contact": {
+    "source": "https://github.com/RedstoneDisorder/world-size-display-continued",
+    "issues": "https://github.com/RedstoneDisorder/world-size-display-continued/issues",
+    "home": "https://modrinth.com/mod/world-size-display-continued"
+  },
   "license": "MIT",
   "environment": "client",
-  "entrypoints": {},
   "mixins": [
     "worldsize.mixins.json"
   ],
