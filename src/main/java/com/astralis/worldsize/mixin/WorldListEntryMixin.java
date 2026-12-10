@@ -35,7 +35,7 @@ public abstract class WorldListEntryMixin {
     private boolean sizeCalculating = false;
 
     @Inject(method = "extractContent", at = @At("TAIL"))
-    private void renderWorldSize(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a, CallbackInfo ci) {
+    private void renderWorldSize(GuiGraphicsExtractor graphics, boolean hovered, CallbackInfo ci) {
         try {
             Minecraft client = Minecraft.getInstance();
             if (!hovered) return;
